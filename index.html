@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simulator Proteksi Radiasi & Dosimetri untuk Poltek Nuklir">
+    <title>RadShield Pro | Nuclear Safety Simulator</title>
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="scan-line"></div> <div class="app-container">
+        
+        <header class="top-header">
+            <div class="brand">
+                <div class="icon-box">
+                    <i class="fas fa-radiation fa-spin-pulse"></i>
+                </div>
+                <div>
+                    <h1>RADSHIELD <span class="pro-badge">ULTIMATE</span></h1>
+                    <small class="subtitle">SIMULATION TOOLKIT</small>
+                </div>
+            </div>
+            <div class="status-panel">
+                <div class="status-item">
+                    <span>SYSTEM STATUS</span>
+                    <strong class="text-green">ONLINE</strong>
+                </div>
+                <div class="status-item">
+                    <span>CALCULATION MODE</span>
+                    <strong class="text-cyan">POINT SOURCE</strong>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            
+            <section class="card source-card">
+                <div class="card-header">
+                    <i class="fas fa-database"></i> 
+                    <span>DATABASE SUMBER</span>
+                </div>
+                <div class="card-body">
+                    
+                    <div class="form-group">
+                        <label>Pilih Radionuklida</label>
+                        <select id="isotope-select" class="cyber-input">
+                            </select>
+                    </div>
+
+                    <div class="isotope-info-box">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="lbl">Waktu Paruh</span>
+                                <span id="info-halflife" class="val text-yellow">-</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="lbl">Jenis Radiasi</span>
+                                <span id="info-radtype" class="val text-red">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="info-desc">
+                            <small class="lbl-block"><i class="fas fa-flask"></i> Kegunaan Utama:</small>
+                            <p id="info-uses">-</p>
+                        </div>
+
+                        <div class="info-desc">
+                            <small class="lbl-block"><i class="fas fa-shapes"></i> Bentuk/Aktivitas:</small>
+                            <p id="info-form" class="text-cyan">-</p>
+                        </div>
+                        
+                        <div class="info-desc warning-box">
+                            <small class="lbl-block"><i class="fas fa-exclamation-circle"></i> Catatan:</small>
+                            <p id="info-notes">-</p>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-2">
+                            <label>Aktivitas (A)</label>
+                            <input type="number" id="activity" value="1" class="cyber-input">
+                        </div>
+                        <div class="form-group flex-1">
+                            <label>Satuan</label>
+                            <select id="act-unit" class="cyber-input">
+                                <option value="Ci">Curie (Ci)</option>
+                                <option value="GBq">GigaBq</option>
+                                <option value="MBq">MegaBq</option>
+                                <option value="mCi">mCi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jarak ke Detektor (d)</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="distance" value="1" step="0.1" class="cyber-input">
+                            <span>meter</span>
+                        </div>
+                    </div>
+
+                    <div class="calc-box">
+                        <label>Laju Dosis Awal ($I_0$)</label>
+                        <h2 id="io-result">0.00</h2>
+                        <small>µSv/h (@ jarak d)</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card shield-card">
+                <div class="card-header">
+                    <i class="fas fa-layer-group"></i> 
+                    <span>SHIELDING & FISIKA</span>
+                </div>
+                <div class="card-body">
+                    
+                    <div class="form-group">
+                        <label>Material Penahan</label>
+                        <select id="material-select" class="cyber-input">
+                            </select>
+                        <div class="material-stats">
+                            <small>Densitas: <span id="mat-density" class="text-cyan">-</span> g/cm³</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ketebalan Dinding (x)</label>
+                        <div class="slider-container">
+                            <input type="range" id="thick-slider" min="0" max="50" step="0.1" value="2">
+                            <div class="input-with-unit small-input">
+                                <input type="number" id="thick-input" value="2" step="0.1" class="cyber-input">
+                                <span>cm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="visual-shield-container">
+                        <div class="beam-line"></div>
+                        <div id="visual-wall" class="wall-block">
+                            <span class="wall-label">Pb</span>
+                        </div>
+                        <div class="beam-line dimmed"></div>
+                    </div>
+
+                    <div class="physics-grid">
+                        <div class="data-item">
+                            <span>HVL (Est)</span>
+                            <strong id="val-hvl" class="text-yellow">-</strong>
+                        </div>
+                        <div class="data-item">
+                            <span>TVL (Est)</span>
+                            <strong id="val-tvl" class="text-yellow">-</strong>
+                        </div>
+                        <div class="data-item">
+                            <span>Transmisi</span>
+                            <strong id="trans-perc" class="text-cyan">0%</strong>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="card result-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i> 
+                    <span>ANALISIS DOSIMETRI</span>
+                </div>
+                <div class="card-body center-content">
+                    
+                    <div class="final-readout">
+                        <small>LAJU DOSIS AKHIR ($I$)</small>
+                        <div class="readout-val">
+                            <h1 id="final-dose">0.00</h1>
+                            <span>µSv/h</span>
+                        </div>
+                    </div>
+
+                    <div id="safety-status" class="status-badge">
+                        CALCULATING...
+                    </div>
+                    
+                    <div class="limit-info">
+                        <div class="limit-item">
+                            <i class="fas fa-user"></i> <span>Publik: <br> 0.5 µSv/h</span>
+                        </div>
+                        <div class="limit-item">
+                            <i class="fas fa-user-astronaut"></i> <span>Pekerja: <br> 10 µSv/h</span>
+                        </div>
+                    </div>
+
+                    <div class="info-note">
+                        <i class="fas fa-info-circle"></i> Nilai HVL dihitung berdasarkan estimasi densitas & energi gamma.
+                    </div>
+                </div>
+            </section>
+
+            <section class="card graph-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-area"></i> 
+                    <span>KURVA ATENUASI RADIASI (Logarithmic Scale)</span>
+                </div>
+                <div class="card-body graph-body">
+                    <div class="graph-wrapper">
+                        <canvas id="attChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <footer>
+            Utility Tool &bull; Developed for Radiation Protection Engineering
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
